@@ -93,9 +93,10 @@ and would not preserve history.
 
 ## Cross-device play (phones answering onto a shared screen)
 
-The same script also serves the portal's game rooms. This half is **optional**
-— leave `ROOMS_URL` empty in `docs/js/config.js` and the games stay
-single-device; nothing else changes.
+The same script also serves the portal's game rooms and records each member's
+last login. This half is **optional** — leave `ROOMS_URL` empty in
+`docs/js/config.js` and the games stay single-device and logins are not
+recorded; nothing else changes.
 
 ### Deploy
 
@@ -154,8 +155,21 @@ Staying in the game, in four rules:
   per-game integers) and `GET` returns it as `scores`, so phones show the same
   totals as the shared screen and keep them across a reconnect. Until the web
   app has a New version the games still work; phones just show no totals.
+
 Rooms live in `CacheService` with a 2-hour TTL and never touch the
 spreadsheet, so game traffic cannot disturb the club's data.
+
+### Last login
+
+After a Google sign-in the portal posts a `login` action, and the script
+writes the time (Oslo) to `LastLogin` on that member's row in `Members`,
+adding the column if it is missing. It takes a verified Google token only,
+never a room pass, so a member can only stamp their own row. If it fails, the
+login goes ahead and the browser console says why.
+
+**Redeploy needed**: this adds the `login` action, so the web app needs a New
+version (Deploy → Manage deployments → edit → New version). Until then the
+portal works as before and no logins are recorded.
 
 ### Quotas
 

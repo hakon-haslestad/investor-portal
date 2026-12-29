@@ -862,8 +862,9 @@ function round4_(n) { return Math.round(n * 10000) / 10000; }
 //
 // Lets the club play the portal's games across devices: a shared screen hosts,
 // everyone answers on their own phone. This is the only part of the script
-// that serves HTTP, and it is deliberately kept away from the spreadsheet —
-// rooms live in CacheService and expire by themselves.
+// that serves HTTP, and rooms are deliberately kept away from the spreadsheet —
+// they live in CacheService and expire by themselves. The one request that
+// writes to the sheet is `login`, which stamps the caller's own LastLogin.
 //
 // DEPLOY: Deploy → New deployment → Web app → Execute as: me →
 //         Access: anyone. Paste the /exec URL into docs/js/config.js as
@@ -960,6 +961,51 @@ function memberCodeForEmail_(email) {
     }
   }
   return null;
+}
+
+// Stamp LastLogin on this email's row in the Members tab, overwriting the
+// previous time. The column is found by header and added if it is missing.
+// The email comes from a verified token, so a caller can only stamp their own
+// row, and the time is ours, never the caller's.
+var LAST_LOGIN_HEADER = 'LastLogin';
+
+function recordLogin_(email) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+  } catch (err) {
+    return { ok: false, error: 'busy' };
+  }
+  try {
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Members');
+    if (!sh) return { ok: false, error: 'no Members tab' };
+    var rows = sh.getDataRange().getValues();
+    var head = rows[0].map(function (h) { return String(h).toLowerCase().trim(); });
+    var iEmail = head.indexOf('email');
+    if (iEmail < 0) return { ok: false, error: 'no email column' };
+    var row = 0;
+    for (var i = 1; i < rows.length; i++) {
+      if (String(rows[i][iEmail]).toLowerCase().trim() === email) { row = i + 1; break; }
+    }
+    if (!row) return { ok: false, error: 'not a member' };
+
+    var col = head.indexOf(LAST_LOGIN_HEADER.toLowerCase()) + 1;
+    if (!col) {
+      col = head.length + 1;
+      if (col > sh.getMaxColumns()) sh.insertColumnAfter(sh.getMaxColumns());
+      sh.getRange(1, col).setValue(LAST_LOGIN_HEADER);
+    }
+    // Text in Oslo time: Sheets reads it as a date-time, and it shows Oslo
+    // time whatever time zone the spreadsheet itself is set to.
+    var stamp = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss');
+    sh.getRange(row, col).setNumberFormat('yyyy-mm-dd hh:mm:ss').setValue(stamp);
+    return { ok: true };
+  } catch (err) {
+    console.error('recordLogin_: ' + err);
+    return { ok: false, error: 'could not record login' };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // A room pass: proof that this device already signed in as this member and
@@ -1099,6 +1145,8 @@ function doPost(e) {
     if (!email) return jsonOut_({ ok: false, error: 'not signed in' });
     member = memberCodeForEmail_(email);
     if (!member) return jsonOut_({ ok: false, error: 'not a member' });
+    // Not a room action, and only reachable with a verified Google token.
+    if (body.action === 'login') return jsonOut_(recordLogin_(email));
   }
 
   if (body.action === 'create') {

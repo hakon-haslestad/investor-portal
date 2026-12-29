@@ -14,6 +14,10 @@
   const EMAIL_KEY = 'portal.email';
   const STATE_KEY = 'portal.oauth_state';
   const RETURN_KEY = 'portal.oauth_return';
+  // Why we went to Google: 'signin', or absent for a write-scope upgrade.
+  const PURPOSE_KEY = 'portal.oauth_purpose';
+  // Set when a sign-in completes, until takeFreshSignIn() picks it up.
+  const FRESH_KEY = 'portal.fresh_signin';
   let cachedToken = null;
   let cachedEmail = null;
 
@@ -75,6 +79,8 @@
     sessionStorage.removeItem(EMAIL_KEY);
     sessionStorage.removeItem(STATE_KEY);
     sessionStorage.removeItem(RETURN_KEY);
+    sessionStorage.removeItem(PURPOSE_KEY);
+    sessionStorage.removeItem(FRESH_KEY);
     for (const k of Object.keys(sessionStorage)) {
       if (k.startsWith('portal.sheetTitle.')) sessionStorage.removeItem(k);
     }
@@ -142,6 +148,8 @@
     const p = new URLSearchParams(h.replace(/^#/, ''));
     const expected = sessionStorage.getItem(STATE_KEY);
     sessionStorage.removeItem(STATE_KEY);
+    const purpose = sessionStorage.getItem(PURPOSE_KEY);
+    sessionStorage.removeItem(PURPOSE_KEY);
     const ok = p.get('access_token') && (!expected || p.get('state') === expected);
     if (ok) {
       storeToken({
@@ -149,6 +157,7 @@
         expires_at: Date.now() + (Number(p.get('expires_in') || 3600) * 1000),
         scope: p.get('scope') || window.PORTAL_CONFIG.OAUTH_SCOPE,
       });
+      if (purpose === 'signin') sessionStorage.setItem(FRESH_KEY, '1');
     }
     // Restore the view the user was on before a scope upgrade bounced them
     // through Google. Falls back to a clean URL for a plain sign-in.
@@ -171,6 +180,7 @@
     // return and consumeRedirectToken() picks the token up at boot.
     // returnHash (optional) is the view to land back on after Google.
     signIn(returnHash) {
+      sessionStorage.setItem(PURPOSE_KEY, 'signin');
       signInRedirect(undefined, returnHash || '', 'select_account');
       // Never resolves — the browser is navigating away.
       return new Promise(() => {});
@@ -182,6 +192,13 @@
     },
 
     consumeRedirectToken,
+
+    // True once per completed sign-in, for the last-login log.
+    takeFreshSignIn() {
+      const fresh = sessionStorage.getItem(FRESH_KEY) === '1';
+      sessionStorage.removeItem(FRESH_KEY);
+      return fresh;
+    },
 
     // A token is stored but its time has run out (as against never signed in).
     hasExpiredSession() {
@@ -256,6 +273,7 @@
       const writeScope = window.PORTAL_CONFIG.OAUTH_SCOPE_WRITE;
       if (!writeScope) throw new Error('OAUTH_SCOPE_WRITE not configured');
       if (this.hasWriteScope()) return Promise.resolve(cachedToken || loadCachedToken());
+      sessionStorage.removeItem(PURPOSE_KEY); // not a login
       signInRedirect(writeScope, location.hash || '');
       // Never resolves — the browser is navigating away.
       return new Promise(() => {});

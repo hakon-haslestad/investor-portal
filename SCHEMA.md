@@ -1,6 +1,6 @@
 # Sheet Schema
 
-The portal reads from — and in two places writes to — a single Google
+The portal reads from — and in a few places writes to — a single Google
 Sheet. This document describes every tab, every column, and the
 contract the portal expects. To stand up a fresh deployment you need to
 either create a sheet with these tabs, or point `docs/js/config.js`
@@ -204,6 +204,12 @@ header lookup, so order doesn't matter.
 | `investorcode` | string  | `HH`                    | Two-letter code used everywhere.     |
 | `displayname`  | string  | `Investor One`          | Friendly name for the UI.            |
 | `role`         | enum    | `admin` / `member`      | `admin` unlocks the Admin tab.       |
+| `LastLogin`    | date    | `2026-12-29 14:05:00`   | Written by the Apps Script. Optional. |
+
+`LastLogin` is the member's latest completed Google sign-in, in Oslo time;
+each one overwrites the last. Reloading the page or turning on edit access
+does not count. The script adds the column on the first login. It needs the
+web app deployed (see [apps-script/README.md](./apps-script/README.md)).
 
 To add a new investor: create the row, then share the underlying sheet
 with their Google account as Editor.

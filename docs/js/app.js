@@ -87,6 +87,8 @@
       return;
     }
     trace('entering app');
+    // Not awaited: the log must never hold up or stop a login.
+    if (window.LoginLog) window.LoginLog.record();
     gate().hidden = true;
     shell().hidden = false;
     buildNav(me);

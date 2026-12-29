@@ -127,7 +127,7 @@ units, so on a narrow screen the box shrinks rather than the text. Pass
 | `Securities`               | Security master: ticker, name, aliases, currency, status    |
 | `Offisielle nøkkeltall`    | Per-stock KPIs (revenue, EPS, P/E)                          |
 | `Dim-values`               | Security → investor attribution + overrides                 |
-| `Members`                  | Email → investor code + role (member/admin)                 |
+| `Members`                  | Email → investor code + role (member/admin), last login     |
 | `Competitions`             | Competition metadata                                        |
 | `Competition_Participants` | Per-competition participants and teams                      |
 | `_scratch`, `_log`         | Apps Script working tabs (hidden)                           |
@@ -163,6 +163,7 @@ docs/
 └── js/
     ├── config.js                Sheet ID + OAuth client ID + tab names
     ├── auth.js                  Google Identity Services wrapper
+    ├── login-log.js             Reports each sign-in for Members → LastLogin
     ├── sheet.js                 Google Sheets API client
     ├── parsers.js               Tab → typed JS objects
     ├── securities.js            Securities registry (name/alias → ticker)
