@@ -2,6 +2,11 @@
 // safe to commit. Auth is enforced by Google Sign-In + sheet share list.
 
 window.PORTAL_CONFIG = {
+  // The company this portal belongs to. The full name is the Accounting
+  // heading; the short name is used on the slides and in download file names.
+  COMPANY_NAME: 'Geysir Invest AS',
+  COMPANY_SHORT_NAME: 'Geysir',
+
   // Google Sheet that holds all club data. Same one used by the old portal.
   SHEET_ID: '1RIkvHAojO1E4B622Li04RdQM9lVZJfJ1oMoRg8sWyE4',
 

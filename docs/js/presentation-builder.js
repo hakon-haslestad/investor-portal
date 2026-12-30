@@ -249,7 +249,7 @@
     };
   }
 
-  // ─── "Did Geysir profit?" slide ─────────────────────────────────────────────
+  // ─── "Did <company> profit?" slide ─────────────────────────────────────────────
   // Aggregate net P/L across all competition positions (realised + dividends +
   // unrealised). Did the club make money on this competition, and the one-line why.
   function buildCompanySlide(scored, outcome, emptyNote) {
@@ -281,8 +281,9 @@
       why = `No — the club is down ${fmtNok(net)} (${fmtPct(pct)} ${basis}) across the competition stocks, dragged by ${driverText}.`;
     }
 
+    const company = (window.PORTAL_CONFIG && window.PORTAL_CONFIG.COMPANY_SHORT_NAME) || 'the club';
     return {
-      type: 'company', title: 'Did Geysir profit?',
+      type: 'company', title: `Did ${company} profit?`, company,
       profited, net, pct, basis, leftOut, realized, divs, unrealized, why, noActivity, emptyNote,
     };
   }

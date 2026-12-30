@@ -28,11 +28,15 @@
     const A = window.Accounting;
     const cfg = window.PORTAL_CONFIG;
     const accountingSheetId = cfg.ACCOUNTING_SHEET_ID;
+    const companyName = cfg.COMPANY_NAME || '';
+    // Safe in a file name: "Åse & Co" -> "åse-co".
+    const filePrefix = (cfg.COMPANY_SHORT_NAME || 'portal').toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'portal';
     const sheetUrl = `https://docs.google.com/spreadsheets/d/${accountingSheetId}/edit`;
 
     el.innerHTML = `
       <div class="hero">
-        <h2>Accounting — Geysir Invest AS ${window.UI.infoIcon('accounting-kpis')}</h2>
+        <h2>Accounting${companyName ? ` — ${window.UI.esc(companyName)}` : ''} ${window.UI.infoIcon('accounting-kpis')}</h2>
         <div class="when" id="meta-line"></div>
       </div>
       <div id="year-picker-mount" style="margin-bottom:14px"></div>
@@ -649,17 +653,17 @@
         btn.addEventListener('click', () => {
           const kind = btn.dataset.csv;
           if (kind === 'sb') {
-            A.downloadCsv(`geysir-saldobalanse-${yy}.csv`, [
+            A.downloadCsv(`${filePrefix}-saldobalanse-${yy}.csv`, [
               ['Kontonr', 'Kontonavn', 'IB', 'UB'],
               ...sb.map((r) => [r.kontonr, r.kontonavn, r.ib, r.ub]),
             ]);
           } else if (kind === 'hb') {
-            A.downloadCsv(`geysir-hovedbok-${yy}.csv`, [
+            A.downloadCsv(`${filePrefix}-hovedbok-${yy}.csv`, [
               ['Bilagsnr', 'Bilagsdato', 'Kontonr', 'Kontonavn', 'Kommentar', 'Debet', 'Kredit'],
               ...hb.map((r) => [r.bilagsnr, r.date, r.kontonr, r.kontonavn, r.kommentar, r.debet, r.kredit]),
             ]);
           } else if (kind === 'nordnet') {
-            A.downloadCsv(`geysir-nordnet-aksjer-${yy}.csv`, [
+            A.downloadCsv(`${filePrefix}-nordnet-aksjer-${yy}.csv`, [
               ['Verdipapir', 'Kostpris', 'Markedsverdi', 'Urealisert', 'Realisert', 'Utbytte'],
               ...nordnet.map((r) => [r.security, r.kostpris, r.markedsverdi, r.urealisert, r.realisert, r.utbytte]),
             ]);

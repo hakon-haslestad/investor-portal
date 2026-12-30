@@ -464,7 +464,7 @@
     }
     const cls = s.profited ? 'positive' : 'negative';
     const leftOut = s.leftOut ? `<p class="text-muted text-small">${s.leftOut} team${s.leftOut === 1 ? '' : 's'} without a budget ${s.leftOut === 1 ? 'is' : 'are'} left out of this figure.</p>` : '';
-    const verdict = s.profited ? 'Yes — Geysir profited 🟢' : 'No — Geysir lost money 🔴';
+    const verdict = s.profited ? `Yes — ${escapeHtml(s.company)} profited 🟢` : `No — ${escapeHtml(s.company)} lost money 🔴`;
     return `
       <h2>${escapeHtml(s.title)}</h2>
       <div class="company-verdict ${cls}">${verdict}</div>

@@ -128,3 +128,12 @@ test('KPI slides stay out of the deck without KPI figures', async () => {
   assert.strictEqual(h.owns, undefined);
   assert.strictEqual(h.season, undefined);
 });
+
+test('deck page: the profit slide names the company from config, escaped', async () => {
+  const cfg = { PORTAL_CONFIG: { OAUTH_CLIENT_ID: 'x', COMPANY_SHORT_NAME: 'Fjord <1>' } };
+  const up = await runDeck(contest(3, 2), contest(3, 2), [], cfg);
+  assert.match(up.company, /Did Fjord &lt;1&gt; profit\?/);
+  assert.match(up.company, /Yes — Fjord &lt;1&gt; profited/);
+  const down = await runDeck(contest(-3, -2), contest(-3, -2), [], cfg);
+  assert.match(down.company, /No — Fjord &lt;1&gt; lost money/);
+});

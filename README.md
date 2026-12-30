@@ -63,7 +63,8 @@ Google's free tier.
      (and `http://localhost:8000/` for local development). The trailing
      slash matters: the portal always sends the canonical directory URL.
 5. Copy the OAuth client ID into `docs/js/config.js` (`OAUTH_CLIENT_ID`)
-   and the Sheet ID into the same file (`SHEET_ID`).
+   and the Sheet ID into the same file (`SHEET_ID`). Set `COMPANY_NAME` and
+   `COMPANY_SHORT_NAME` there too.
 6. Share the Google Sheet with each investor's Google account (named
    people only — **not** "Anyone with the link"). Role: Editor.
 7. **Price feed**: install the Apps Script per
