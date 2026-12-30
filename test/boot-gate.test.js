@@ -98,3 +98,12 @@ test('data-act buttons: sign-in-again calls Auth, retry re-runs the view', async
   hit('sign-in-again'); assert.strictEqual(b.w.again, true);
   b.el('auth-gate').hidden = true; hit('retry'); assert.strictEqual(b.w.reloaded, true);
 });
+
+test('back from Google without Sheets access: says which box to tick', async () => {
+  const b = await boot({
+    hydrate: async () => store,
+    auth: { consumeRedirectToken: () => true, ensureToken: async () => { throw new Error('not signed in'); }, hasExpiredSession: () => false },
+  });
+  assert.match(b.status(), /tick the Google Sheets box/);
+  assert.strictEqual(b.el('#gate-signin').hidden, false);
+});

@@ -174,6 +174,10 @@
       gate().querySelector('#gate-signin').hidden = false;
       if (window.Auth.hasExpiredSession && window.Auth.hasExpiredSession()) {
         showGate('<div class="flash error"><strong>Your session expired.</strong> Sign in again to keep going.</div>');
+      } else if (consumed) {
+        // Back from Google, but the token lacks a scope we need: the Sheets
+        // box on the consent screen was left unticked.
+        showGate('<div class="flash error"><strong>The portal needs to see the club\'s sheet.</strong> Sign in again and tick the Google Sheets box when Google asks.</div>');
       }
       return;
     }

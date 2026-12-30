@@ -132,10 +132,12 @@
       // never silently drops the read scope.
       include_granted_scopes: 'true',
       state,
-      // Only prompt for an account on a fresh sign-in. A scope upgrade for an
-      // already-signed-in user should not make them pick their account again.
-      prompt: prompt || (returnHash ? 'consent' : 'select_account'),
     });
+    // A sign-in asks which account. A scope upgrade sets no prompt and names
+    // the account instead, so Google only asks if write access is not already
+    // approved.
+    if (prompt) params.set('prompt', prompt);
+    else if (window.Auth.getEmail()) params.set('login_hint', window.Auth.getEmail());
     location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + params);
   }
 
@@ -219,16 +221,12 @@
       throw new Error('not signed in');
     },
 
+    // Signs out of the portal on this device only. It deliberately does not
+    // revoke the token at Google: that cancels the member's approval of the
+    // whole app, so the next sign-in shows the unverified-app warning and the
+    // consent screen again, and editing has to be approved again too.
     async signOut() {
-      const tok = loadCachedToken();
       clearToken();
-      if (!tok) return;
-      // Best-effort revocation. keepalive so it still goes out if the caller
-      // reloads immediately afterwards; failure here is not worth blocking on.
-      try {
-        await fetch('https://oauth2.googleapis.com/revoke?token=' +
-          encodeURIComponent(tok.access_token), { method: 'POST', keepalive: true });
-      } catch (_e) { /* already signed out locally — that's what matters */ }
     },
 
     getEmail() {
