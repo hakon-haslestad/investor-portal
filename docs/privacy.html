@@ -11,6 +11,10 @@
     .policy { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; line-height: 1.6; }
     .policy h2 { margin: 28px 0 6px; font-size: 1.15rem; }
     .policy li { margin: 6px 0; }
+    .policy .highlight {
+      margin: 20px 0; padding: 14px 18px; font-weight: 600; background: var(--panel);
+      border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: var(--radius);
+    }
   </style>
 </head>
 <body>
@@ -19,15 +23,16 @@
     <h1>Privacy policy</h1>
     <p class="text-muted">Last updated 30 December 2026</p>
 
-    <p>The Investor Portal is a private website for the members of Geysir Invest, a small
-      investment club. It shows the club's portfolio, accounts and competitions from a Google
-      Sheet that the club owns. Only people the club has added can use it.</p>
+    <p>The Investor Portal is a private website for investment groups and companies. It shows a
+      group's portfolio, accounts and competitions from a Google Sheet that the group owns. Only people
+      the group has added can use it. In this policy, "your group" means the investment group or company
+      that gave you access.</p>
 
     <h2>What the portal uses from your Google account</h2>
     <ul>
       <li><strong>Your email address</strong>, to check that you are a member and which investor you are.</li>
-      <li><strong>Google Sheets, read access</strong>, to show the club's data. Google's permission covers
-        all the sheets your account can open, but the portal only opens the club's own.</li>
+      <li><strong>Google Sheets, read access</strong>, to show your group's data. Google's permission covers
+        all the sheets your account can open, but the portal only opens your group's own.</li>
       <li><strong>Google Sheets, write access</strong>, only if you choose to turn on editing. It is used to save
         the changes you make to competitions and to who owns which security.</li>
     </ul>
@@ -35,20 +40,20 @@
 
     <h2>What is stored, and where</h2>
     <ul>
-      <li><strong>In the club's Google Sheet:</strong> your email address, name, investor code, role and the
+      <li><strong>In your group's Google Sheet:</strong> your email address, name, investor code, role and the
         time of your last login. When you edit something, your email address and the time may be saved with it.
         People the sheet is shared with can see this.</li>
       <li><strong>In your browser:</strong> your sign-in, which is removed when you sign out or close the tab,
         and your display choices, game scores and game room, which stay until you clear them.</li>
-      <li><strong>In Google Apps Script:</strong> the club's script handles last login and games played across
+      <li><strong>In Google Apps Script:</strong> the portal's script handles last login and games played across
         phones. It checks your sign-in with Google and does not save it. A game room holds investor codes,
         answers and scores, and expires about two hours after it was last used.</li>
     </ul>
-    <p>The portal has no server or database of its own. It sets no cookies and has no ads or tracking.</p>
+    <p class="highlight">The portal has no server or database of its own. It sets no cookies and has no ads or tracking.</p>
 
     <h2>Who else is involved</h2>
     <p>Google provides the sign-in, the sheet and the script. GitHub hosts the web pages and, like any web
-      host, receives technical details such as your IP address. The club's data is not sold, used for
+      host, receives technical details such as your IP address. Your group's data is not sold, used for
       advertising, used to train AI models or shared with anyone else.</p>
     <p>The portal's use of information received from Google APIs follows the
       <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User
@@ -56,14 +61,14 @@
 
     <h2>How long it is kept, and your choices</h2>
     <ul>
-      <li>Your details stay in the sheet while you are a member. You can ask to see, correct or delete them.
-        Records the club needs for its accounts may be kept longer.</li>
+      <li>Your details stay in the sheet while you are a member. You can ask your group to see, correct or delete them.
+        Records your group needs for its accounts may be kept longer.</li>
       <li>You can remove the portal's access at any time in your
         <a href="https://myaccount.google.com/connections">Google account</a>.</li>
     </ul>
 
     <h2>Contact</h2>
-    <p>Contact the club's portal administrator, or use the support email address shown when you select the
+    <p>Contact your group's portal administrator, or use the support email address shown when you select the
       app's name on Google's sign-in screen.</p>
   </main>
 </body>
